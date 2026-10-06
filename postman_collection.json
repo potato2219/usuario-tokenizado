@@ -1,0 +1,391 @@
+{
+	"info": {
+		"_postman_id": "c894f71a-2938-4e12-8a9d-15792efc4d9a",
+		"name": "User & Token API (Laravel)",
+		"description": "Colección de Postman para probar los endpoints de la API con los modelos User y Token en Laravel.\nTodas las respuestas están unificadas con la estructura: { success, message, data } y utilizan control de excepciones try/catch.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Obtener los 10 primeros usuarios",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users"
+					]
+				},
+				"description": "Devuelve la lista de los 10 primeros usuarios en formato unificado { success: true, message: '...', data: [...] }."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Crear usuario hasheando contraseña",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Carlos Perez\",\n    \"username\": \"carlosp\",\n    \"email\": \"carlos.perez@example.com\",\n    \"password\": \"password123\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users"
+					]
+				},
+				"description": "Crea un nuevo usuario en la base de datos asegurando que la contraseña quede cifrada (hasheada)."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Iniciar sesión (Genera y devuelve Token)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code === 200) {",
+							"    var json = pm.response.json();",
+							"    if (json.data && json.data.token) {",
+							"        pm.collectionVariables.set(\"token\", json.data.token);",
+							"        console.log(\"Token guardado en collectionVariables:\", json.data.token);",
+							"    }",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"carlos.perez@example.com\",\n    \"password\": \"password123\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"login"
+					]
+				},
+				"description": "Inicia sesión validando credenciales y genera un nuevo registro en el modelo Token, guardándolo en la variable {{token}}."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Actualizar name (Token en Body)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"token\": \"{{token}}\",\n    \"name\": \"Carlos Perez Actualizado\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users/update-name",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users",
+						"update-name"
+					]
+				},
+				"description": "Actualiza el campo name del usuario pasando el token en el cuerpo del JSON."
+			},
+			"response": []
+		},
+		{
+			"name": "5. Actualizar name (Token en Authorization Bearer)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Carlos Perez Con Bearer\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users/update-name",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users",
+						"update-name"
+					]
+				},
+				"description": "Actualiza el campo name pasando el token en la cabecera Authorization: Bearer."
+			},
+			"response": []
+		},
+		{
+			"name": "6. Actualizar username (Credenciales)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"carlos.perez@example.com\",\n    \"password\": \"password123\",\n    \"username\": \"carlos_pro\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users/update_username",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users",
+						"update_username"
+					]
+				},
+				"description": "Actualiza el username pasando email y contraseña."
+			},
+			"response": []
+		},
+		{
+			"name": "7. Actualizar email (Credenciales)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"carlos.perez@example.com\",\n    \"password\": \"password123\",\n    \"new_email\": \"carlos.nuevo@example.com\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users/update_email",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users",
+						"update_email"
+					]
+				},
+				"description": "Actualiza el email pasando email, contraseña y new_email."
+			},
+			"response": []
+		},
+		{
+			"name": "8. Actualizar contraseña (Credenciales)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"carlos.nuevo@example.com\",\n    \"password\": \"password123\",\n    \"new_password\": \"nuevaPassword456\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users/update_password",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users",
+						"update_password"
+					]
+				},
+				"description": "Actualiza la contraseña pasando email, contraseña actual y nueva contraseña."
+			},
+			"response": []
+		},
+		{
+			"name": "9. Eliminar usuario (Credenciales)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"carlos.nuevo@example.com\",\n    \"password\": \"nuevaPassword456\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/api/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"users"
+					]
+				},
+				"description": "Elimina el usuario pasando email y contraseña."
+			},
+			"response": []
+		}
+	]
+}
